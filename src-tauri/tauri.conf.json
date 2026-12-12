@@ -1,0 +1,36 @@
+{
+  "productName": "清风清理",
+  "version": "5.0.0",
+  "identifier": "com.huayunong2.qingfeng",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "清风清理",
+        "width": 996,
+        "height": 648,
+        "minWidth": 720,
+        "minHeight": 460,
+        "center": true,
+        "resizable": true,
+        "create": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "capabilities":[{"identifier":"events","windows":["main"],"permissions":["core:event:allow-listen","core:event:allow-unlisten"]}],
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost 'self'"
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": [
+      "icons/icon.ico"
+    ]
+  }
+}

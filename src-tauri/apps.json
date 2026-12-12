@@ -1,0 +1,14 @@
+[
+["微信","wechat|weixin|xwechat_files|wechat files"],
+["QQ","qq|qqnt|tencent files"],
+["腾讯会议","wemeet|tencent meeting"],
+["Steam","steam|steamapps|steamlibrary"],
+["Epic Games","epicgameslauncher|epic games|epicgames"],
+["迅雷","xunlei|thunder|迅雷下载"],
+["百度网盘","baidunetdisk|baidunetdiskdownload"],
+["网易云音乐","cloudmusic"],
+["Microsoft Edge","edge|msedge"],["Google Chrome","chrome"],["Firefox","firefox"],
+["VS Code","code|.vscode|microsoft vs code"],["Trae","trae|trae cn"],["Cursor","cursor|.cursor"],
+["JetBrains","jetbrains|.jetbrains"],["Python","pip|python"],["Node.js","nodejs|npm-cache"],
+["Rust","rustup|.rustup|.cargo"],["Gradle",".gradle"],["Maven",".m2"]
+]
