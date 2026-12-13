@@ -33,6 +33,7 @@ pub struct Background {
     pub generation: AtomicU64,
     pub policy: Mutex<Policy>,
     pub page: Mutex<Option<u8>>,
+    service_change: Mutex<()>,
 }
 fn file() -> std::path::PathBuf {
     store::home().with_file_name("background-v1.json")
@@ -62,23 +63,34 @@ pub fn config(state: &State, a: &Args) -> Result<()> {
     }
     Ok(())
 }
+fn check_startup_owner(current: Option<&str>, expected: &str) -> Result<()> {
+    if current.is_some_and(|cmd| !cmd.eq_ignore_ascii_case(expected)) {
+        return Err("登录启动项已由另一份清风使用，请先在原程序中关闭登录自启。".into());
+    }
+    Ok(())
+}
 pub fn auto(value: Option<bool>) -> Result<bool> {
     let path = r"Software\Microsoft\Windows\CurrentVersion\Run";
     let root = RegKey::predef(HKEY_CURRENT_USER);
     let command = format!("\"{}\" --background", std::env::current_exe()?.display());
     if let Some(enable) = value {
         let (reg, _) = root.create_subkey(path)?;
+        let current = match reg.get_value::<String, _>("QingFeng") {
+            Ok(s) => Some(s),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+            Err(e) => return Err(e.into()),
+        };
+        check_startup_owner(current.as_deref(), &command)?;
         if enable {
             reg.set_value("QingFeng", &command)?
-        } else if reg.get_value::<String, _>("QingFeng").is_ok() {
+        } else if current.is_some() {
             reg.delete_value("QingFeng")?
         }
     }
     Ok(root
         .open_subkey(path)?
         .get_value::<String, _>("QingFeng")
-        .ok()
-        == Some(command))
+        .is_ok_and(|cmd| cmd.eq_ignore_ascii_case(&command)))
 }
 pub fn control(state: &State, mode: &str, on: bool) -> Result<()> {
     if mode == "auto" {
@@ -86,6 +98,14 @@ pub fn control(state: &State, mode: &str, on: bool) -> Result<()> {
         return Ok(());
     }
     if mode == "service" {
+        let _change = state
+            .bg
+            .service_change
+            .try_lock()
+            .map_err(|_| "正在更改快速同步，请稍候。")?;
+        if journal::status().0 == on {
+            return Err("服务状态已变化，请重新查看设置。".into());
+        }
         let helper = std::env::current_exe()?.with_file_name("qingfeng-sync.exe");
         let path = journal::wide(helper.to_str().ok_or("安装路径不可用")?);
         let arg = journal::wide(if on { "--install" } else { "--remove" });
@@ -99,14 +119,17 @@ pub fn control(state: &State, mode: &str, on: bool) -> Result<()> {
         };
         unsafe {
             if ShellExecuteExW(&mut req) == 0 {
-                return Err("未授权，继续使用普通模式".into());
+                return Err("未获得管理员授权，辅助服务的设置没有更改。".into());
             }
-            WaitForSingleObject(req.hProcess, 30000);
+            let wait = WaitForSingleObject(req.hProcess, 30000);
             let mut code = 1;
-            GetExitCodeProcess(req.hProcess, &mut code);
+            let read_ok = GetExitCodeProcess(req.hProcess, &mut code) != 0;
             CloseHandle(req.hProcess);
-            if code != 0 {
-                return Err("辅助服务未能更改，普通模式仍可使用".into());
+            if wait != WAIT_OBJECT_0 {
+                return Err("服务操作仍未确认，请稍后重新查看设置。".into());
+            }
+            if !read_ok || code != 0 {
+                return Err("服务更改未完成。请检查管理员授权和服务状态后再试。".into());
             }
         }
         state.bg.generation.fetch_add(1, SeqCst);
@@ -404,6 +427,12 @@ mod tests {
         let drives = native::drives();
         let main = drives.iter().find(|d| d.system).unwrap();
         assert!(internal_disk(&main.id));
+    }
+    #[test]
+    fn do_not_change_another_installation() {
+        assert!(check_startup_owner(None, "local").is_ok());
+        assert!(check_startup_owner(Some("LOCAL"), "local").is_ok());
+        assert!(check_startup_owner(Some("other"), "local").is_err());
     }
     #[test]
     fn foreground_yields() {

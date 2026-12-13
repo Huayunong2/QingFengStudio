@@ -35,3 +35,6 @@ UserData/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+*.msi.sha256
+__pycache__/

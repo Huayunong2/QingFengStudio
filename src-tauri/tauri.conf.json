@@ -1,6 +1,6 @@
 {
   "productName": "清风清理",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "identifier": "com.huayunong2.qingfeng",
   "build": {
     "frontendDist": "../dist",

@@ -16,7 +16,7 @@ fs.mkdirSync('.tools',{recursive:true});
  const current={id:1,path:'C:\\',parent:0,own:8*G,ownSize:8*G,count:874741,used:121*G,size:130*G}
  const items=['Users','Windows','Program Files','ProgramData','Program Files (x86)','Games','Tools','Downloads','Data','其他'].map((path,i)=>({...current,id:i+2,path:'C:\\'+path,parent:1,reason:i===0?"请进入后选择子文件夹":"",used:[43,24,15,9,8,5,4,2,1,1][i]*G}))
  const pathRows=files.slice(0,40).map((f,i)=>({...f,uid:String(i),chat:a.mode==='chat'?'微信':'',reason:i===3?'应用文件':'',kind:'视频'}))
- if(op==='status')return {disks:window.built?['C:','D:'].map((disk,i)=>({disk,at:now,used:121*G,count:i?203741:874741,skipped:i?12:320})):[],errors:[],battery:false}
+ if(op==='status')return {service:true,serviceRunning:false,disks:window.built?['C:','D:'].map((disk,i)=>({disk,at:now,used:121*G,count:i?203741:874741,skipped:i?12:320})):[],errors:[],battery:false}
  if(op==='index'){window.calls=(window.calls||0)+1;window.built=true;return [{watching:true}]}
  if(op==='forget'){window.built=false;return}
  if(op==='tree')return {current,items,leaves:[],count:items.length,crumbs:[current]}
@@ -104,7 +104,13 @@ fs.mkdirSync('.tools',{recursive:true});
  await click('重复文件');await click('开始比对');await p.waitForSelector('.duplicate');await click('保留最新')
  assert.equal(await p.locator('.duplicate .tick.yes').count(),1)
  await click('聊天附件');await p.locator('.atlasFile .icon').first().click();await click('暂存');await p.waitForSelector('.drawer');await check('chat',true);await p.keyboard.press('Escape')
- await nav('设置');await click('深色');await click('薄荷绿');await check('dark',true)
+ await nav('设置')
+ await p.getByText('辅助服务已安装但没有运行',{exact:false}).waitFor()
+ await click('卸载辅助服务')
+ await p.getByText('这台电脑上所有账户',{exact:false}).waitFor()
+ await click('取消')
+ assert.equal(await b('确认卸载服务').count(),0)
+ await click('深色');await click('薄荷绿');await check('dark',true)
  for(const [width,height] of [[720,460],[970,506],[996,648],[1216,810],[1920,1000]]){
  await p.setViewportSize({width,height})
  for(const name of ['概览','磁盘清理','文件管理','空间分析','恢复区','设置']){

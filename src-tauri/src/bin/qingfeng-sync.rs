@@ -203,6 +203,11 @@ fn install(add: bool) -> std::io::Result<()> {
                 }
                 std::thread::sleep(Duration::from_millis(100))
             }
+            if status.dwCurrentState != SERVICE_STOPPED {
+                CloseServiceHandle(svc);
+                CloseServiceHandle(scm);
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
             if DeleteService(svc) == 0 {
                 return Err(std::io::Error::last_os_error());
             }

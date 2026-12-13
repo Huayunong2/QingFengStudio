@@ -37,9 +37,10 @@ pub(crate) fn run(op: &str, a: Args, state: &State) -> Result<Value> {
                     }
                 }
             }
+            let (service, service_running) = crate::journal::status();
             let p = state.bg.policy.lock().unwrap().clone();
             return Ok(
-                json!({"running":state.bg.running.load(Ordering::SeqCst),"waiting":state.bg.waiting.load(Ordering::SeqCst),"enabled":!p.off,"auto":crate::background::auto(None).unwrap_or(false),"service":crate::journal::installed(),"paused":p.until>crate::now(),"disks":disks,"errors":errors,"battery":crate::volume::battery()}),
+                json!({"running":state.bg.running.load(Ordering::SeqCst),"waiting":state.bg.waiting.load(Ordering::SeqCst),"enabled":!p.off,"auto":crate::background::auto(None).unwrap_or(false),"service":service,"serviceRunning":service_running,"paused":p.until>crate::now(),"disks":disks,"errors":errors,"battery":crate::volume::battery()}),
             );
         }
         "progress" => {

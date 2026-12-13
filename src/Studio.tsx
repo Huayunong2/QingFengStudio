@@ -51,6 +51,7 @@ type Summary = {
 type Status = {
   auto?: boolean;
   service?: boolean;
+  serviceRunning?: boolean;
   paused?: boolean;
   waiting?: boolean;
   running?: boolean;
@@ -1648,6 +1649,17 @@ export function Space(props: ShellProps) {
 }
 export function SettingsPanel({ lib: l, disks }: { lib: Lib; disks: Disk[] }) {
   const p = l.pref;
+  const [removing, setRemoving] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const changeService = async (enable: boolean) => {
+    setRemoving(false);
+    setChanging(true);
+    try {
+      await l.control("service", enable);
+    } finally {
+      setChanging(false);
+    }
+  };
   return (
     <>
       <section className="panel pad">
@@ -1663,15 +1675,27 @@ export function SettingsPanel({ lib: l, disks }: { lib: Lib; disks: Disk[] }) {
           <button onClick={() => l.control("enabled", !l.status.enabled)}>
             {l.status.enabled ? "停止自动统计" : "开启自动统计"}
           </button>
-          <button onClick={() => l.control("service", !l.status.service)}>
-            {l.status.service ? "卸载辅助服务" : "启用快速同步"}
+          <button disabled={changing} onClick={() => l.status.service ? setRemoving(true) : void changeService(true)}>
+            {changing ? "正在更改…" : l.status.service ? "卸载辅助服务" : "启用快速同步"}
           </button>
         </div>
         <p>
           {l.status.service
-            ? "只读辅助服务已安装"
-            : "快速同步需要一次管理员授权。跳过后，清风会在空闲时核对离线变化。"}
+            ? l.status.serviceRunning
+              ? "快速同步正在运行。退出清风后，共用服务仍会运行。"
+              : "辅助服务已安装但没有运行。清风会在空闲时核对变化。"
+            : "快速同步会安装随系统启动的只读服务，所有账户共用，需要管理员授权。不开启也能使用清风。"}
         </p>
+        <p>卸载清风前，请先还原需要保留的暂存文件，关闭登录自启，卸载辅助服务，再右键托盘图标退出。升级时只需退出清风。</p>
+        {removing && (
+          <Drawer title="卸载快速同步服务？" close={() => setRemoving(false)}>
+            <p>这会关闭这台电脑上所有账户的快速同步。文件、恢复区和空间记录都会保留。其他账户仍在使用时，请先和他们确认。</p>
+            <div className="tools wrap">
+              <button autoFocus onClick={() => setRemoving(false)}>取消</button>
+              <button className="danger" onClick={() => void changeService(false)}>确认卸载服务</button>
+            </div>
+          </Drawer>
+        )}
       </section>
       <section className="panel pad">
         <h3>外观</h3>

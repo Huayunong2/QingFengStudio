@@ -1,3 +1,4 @@
+import { version as appVersion } from "../package.json";
 import React, { useState as state, useEffect, useMemo, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { invoke } from "@tauri-apps/api/core";
@@ -2096,7 +2097,7 @@ function App() {
             <img src={logo} />
             <h2>清风清理</h2>
             <p>本地磁盘管理　Windows x64</p>
-            <small>版本 5.0.0</small>
+            <small>版本 {appVersion}</small>
           </div>
           <p>
             由 @Huayunong2 维护。Rust + Tauri 2 +

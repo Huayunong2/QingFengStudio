@@ -30,4 +30,4 @@ if ($Test) {
 
 # Keep builds separate from the user's running copy and local data.
 Write-Output "Build output: $env:CARGO_TARGET_DIR\release"
-Write-Output 'Desktop copy unchanged. Review the Defender incident in README.md before distribution.'
+Write-Output 'Desktop copy unchanged. See docs/release-5.0.1.md for packaging and known risks.'

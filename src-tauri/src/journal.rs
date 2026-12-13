@@ -16,7 +16,7 @@ pub const NAME: &str = "QingFengChangeLog";
 pub fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
-fn server() -> Option<u32> {
+fn service_status() -> Option<SERVICE_STATUS_PROCESS> {
     unsafe {
         let scm = OpenSCManagerW(std::ptr::null(), std::ptr::null(), SC_MANAGER_CONNECT);
         if scm.is_null() {
@@ -37,11 +37,39 @@ fn server() -> Option<u32> {
             &mut n,
         );
         CloseServiceHandle(svc);
-        (ok != 0 && state.dwCurrentState == SERVICE_RUNNING).then_some(state.dwProcessId)
+        (ok != 0).then_some(state)
     }
 }
+fn running_pid(state: &SERVICE_STATUS_PROCESS) -> Option<u32> {
+    (state.dwCurrentState == SERVICE_RUNNING && state.dwProcessId != 0).then_some(state.dwProcessId)
+}
+fn server() -> Option<u32> {
+    service_status().as_ref().and_then(running_pid)
+}
+pub fn status() -> (bool, bool) {
+    let state = service_status();
+    (
+        state.is_some(),
+        state.as_ref().and_then(running_pid).is_some(),
+    )
+}
+#[cfg(test)]
 pub fn installed() -> bool {
-    server().is_some()
+    status().0
+}
+#[cfg(test)]
+#[test]
+fn stopped_service_is_not_a_live_server() {
+    let mut s = SERVICE_STATUS_PROCESS {
+        dwCurrentState: SERVICE_STOPPED,
+        dwProcessId: 42,
+        ..Default::default()
+    };
+    assert_eq!(running_pid(&s), None);
+    s.dwCurrentState = SERVICE_RUNNING;
+    assert_eq!(running_pid(&s), Some(42));
+    s.dwProcessId = 0;
+    assert_eq!(running_pid(&s), None);
 }
 type Delta = (i64, i64, Option<HashSet<i64>>);
 pub fn changes(d: &str, id: i64, pos: i64) -> Option<Delta> {
