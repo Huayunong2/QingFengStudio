@@ -2,12 +2,7 @@
 
 清风清理是一款 Windows 多磁盘空间管理工具。你可以从空间地图找到占用最大的文件夹，查看最近 30 天的空间变化，再决定哪些文件要迁移、暂存或删除。
 
-[下载 5.0.1 预发行版](https://github.com/Huayunong2/QingFengStudio/releases/tag/v5.0.1) · Windows 10 / 11 x64 · 需要 Microsoft Edge WebView2 运行时
-
-> [!WARNING]
-> 当前安装包未数字签名。一个早期 5.0 开发版曾触发 Microsoft Defender 行为检测，原因尚未确认。请先阅读[已知风险和测试范围](docs/release-5.0.1.md)，如遇安全告警，请停止运行并保留防护。
-
-![清风清理概览，展示各盘剩余空间和近期增长的目录，使用示例数据](docs/screenshots/overview.png)
+[下载 5.0.1 预发行版](https://github.com/Huayunong2/QingFengStudio/releases/tag/v5.0.1)
 
 ## 从哪里开始
 
